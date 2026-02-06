@@ -4,23 +4,32 @@ import (
 	"net/http"
 
 	"github.com/Zero0719/go-admin-api/app/http/controllers/api/v1/auth"
+	"github.com/Zero0719/go-admin-api/app/http/controllers/api/v1/user"
+	"github.com/Zero0719/go-admin-api/app/http/middlewares"
 	"github.com/gin-gonic/gin"
 )
 
 func RegisterAPIRoutes(router *gin.Engine) {
     v1 := router.Group("/v1")
     {
-        authGroup := v1.Group("/auth")
+        authController := new(auth.AuthController)
+        userController := new(user.UserController)
+
+        authGroup := v1.Group("/").Use(middlewares.AuthJWT())
         {
-            suc := new(auth.SignupController)
-            authGroup.POST("/signup/email/exist", suc.IsEmailExist)
+            authGroup.GET("me", authController.Me)
+            authGroup.POST("users/create", userController.Create)
         }
 
+        guestGroup := v1.Group("/").Use(middlewares.GuestJWT())
+        {
+            guestGroup.POST("login", authController.Login)
 
-        v1.GET("/", func(c *gin.Context) {
-            c.JSON(http.StatusOK, gin.H{
-                "Hello": "World!",
+            guestGroup.GET("", func(c *gin.Context) {
+                c.JSON(http.StatusOK, gin.H{
+                    "Hello": "World!",
+                })
             })
-        })
+        }
     }
 }

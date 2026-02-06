@@ -19,3 +19,8 @@ func Get(idstr string) (userModel User) {
 func VerifyPassword(password, hashedPassword string) bool {
 	return hash.BcryptCheck(password, hashedPassword)
 }
+
+func GetByName(name string) (userModel User) {
+	database.DB.Where("name = ?", name).Find(&userModel)
+	return
+}

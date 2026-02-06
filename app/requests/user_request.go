@@ -27,10 +27,10 @@ func ValidateUserCreate(data interface{}, c *gin.Context) map[string][]string {
 			"max:用户名 长度需小于 30",
 		},
 		"email": []string{
-			"required:Email 为必填项",
-			"min:Email 长度需大于 4",
-			"max:Email 长度需小于 30",
-			"email:Email 格式不正确",
+			"required:邮箱 为必填项",
+			"min:邮箱 长度需大于 4",
+			"max:邮箱 长度需小于 30",
+			"email:邮箱 格式不正确",
 		},
 		"password": []string{
 			"required:密码 为必填项",
@@ -41,8 +41,6 @@ func ValidateUserCreate(data interface{}, c *gin.Context) map[string][]string {
 			"min:密码确认 长度需大于 6",
 		},
 	}
-
-
 
 	errs :=validate(data, rules, messages)
 
