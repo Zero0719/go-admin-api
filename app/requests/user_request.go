@@ -50,3 +50,50 @@ func ValidateUserCreate(data interface{}, c *gin.Context) map[string][]string {
 
 	return errs
 }
+
+type UpdateUserRequest struct {
+	ID       uint64 `json:"id,omitempty" valid:"id"`
+	Email    string `json:"email,omitempty" valid:"email"`
+	Phone    string `json:"phone,omitempty" valid:"phone"`
+}
+
+func ValidateUpdateUser(data interface{}, c *gin.Context) map[string][]string {
+	rules := govalidator.MapData{
+		"id": []string{"required", "numeric"},
+		"email": []string{"required", "min:4", "max:30", "email"},
+	}
+
+	messages := govalidator.MapData{
+		"id": []string{
+			"required:ID 为必填项",
+			"numeric:ID 格式不正确",
+		},
+		"email": []string{
+			"required:邮箱 为必填项",
+			"min:邮箱 长度需大于 4",
+			"max:邮箱 长度需小于 30",
+			"email:邮箱 格式不正确",
+		},
+	}
+
+	return validate(data, rules, messages)
+}
+
+type DeleteUserRequest struct {
+	ID uint64 `json:"id,omitempty" valid:"id"`
+}
+
+func ValidateDeleteUser(data interface{}, c *gin.Context) map[string][]string {
+	rules := govalidator.MapData{
+		"id": []string{"required", "numeric"},
+	}
+
+	messages := govalidator.MapData{
+		"id": []string{
+			"required:ID 为必填项",
+			"numeric:ID 格式不正确",
+		},
+	}
+
+	return validate(data, rules, messages)
+}

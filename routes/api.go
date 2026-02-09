@@ -19,6 +19,8 @@ func RegisterAPIRoutes(router *gin.Engine) {
         {
             authGroup.GET("me", authController.Me)
             authGroup.POST("users/create", userController.Create)
+            authGroup.POST("users/update", userController.Update)
+            authGroup.POST("users/delete", userController.Delete)
         }
 
         guestGroup := v1.Group("/").Use(middlewares.GuestJWT())

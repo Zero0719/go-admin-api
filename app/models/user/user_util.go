@@ -16,6 +16,10 @@ func Get(idstr string) (userModel User) {
 	return
 }
 
+func BcryptHash(password string) string {
+	return hash.BcryptHash(password)
+}
+
 func VerifyPassword(password, hashedPassword string) bool {
 	return hash.BcryptCheck(password, hashedPassword)
 }
@@ -23,4 +27,13 @@ func VerifyPassword(password, hashedPassword string) bool {
 func GetByName(name string) (userModel User) {
 	database.DB.Where("name = ?", name).Find(&userModel)
 	return
+}
+
+func Update(data map[string]interface{}) (*User, error) {
+	var user = &User{}
+	err := database.DB.Model(&user).Updates(data).Error
+	if err != nil {
+		return nil, err
+	}
+	return user, nil
 }

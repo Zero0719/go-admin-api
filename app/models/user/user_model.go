@@ -18,11 +18,28 @@ type User struct {
 	models.CommonTimestampsField
 }
 
+
 func (u *User) BeforeCreate(tx *gorm.DB) (err error) {
 	u.Password = hash.BcryptHash(u.Password)
 	return
 }
 
-func (u *User) Create() error {
-	return database.DB.Create(&u).Error
+func (u *User) Create() (*User, error) {
+	err := database.DB.Create(&u).Error
+	if err != nil {
+		return nil, err
+	}
+	return u, nil
+}
+
+func (u *User) Update(updateData map[string]interface{}) (*User, error) {
+	err := database.DB.Model(&u).Updates(updateData).Error
+	if err != nil {
+		return nil, err
+	}
+	return u, nil
+}
+
+func (u *User) Delete() error {
+	return database.DB.Delete(&u).Error
 }

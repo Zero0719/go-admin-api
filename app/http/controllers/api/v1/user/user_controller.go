@@ -1,14 +1,13 @@
 package user
 
 import (
-	"errors"
 	"net/http"
 
 	v1 "github.com/Zero0719/go-admin-api/app/http/controllers/api/v1"
-	userModel "github.com/Zero0719/go-admin-api/app/models/user"
 	"github.com/Zero0719/go-admin-api/app/requests"
 	"github.com/Zero0719/go-admin-api/pkg/response"
 	"github.com/gin-gonic/gin"
+	userService "github.com/Zero0719/go-admin-api/app/service/user"
 )
 
 type UserController struct {
@@ -21,23 +20,61 @@ func (uc *UserController) Create(c *gin.Context) {
 		return
 	}
 
-	checkUserNameExist := userModel.GetByName(request.Name)
-	if checkUserNameExist.ID > 0 {
-		response.Error(c, errors.New("用户名已存在"), http.StatusForbidden)
-		return
+	insertData := make(map[string]interface{})
+	if request.Name != "" {
+		insertData["name"] = request.Name
 	}
-
-	newUser := userModel.User{
-		Name: request.Name,
-		Email: request.Email,
-		Password: request.Password,
+	if request.Email != "" {
+		insertData["email"] = request.Email
 	}
-
-	err := newUser.Create()
+	if request.Password != "" {
+		insertData["password"] = request.Password
+	}
+	
+	user, err := userService.Create(insertData)
 	if err != nil {
-		response.Error(c, err, http.StatusInternalServerError)
+		response.Error(c, err, http.StatusForbidden)
 		return
 	}
 
-	response.Success(c, nil, "用户创建成功")
+	response.Success(c, user, "用户创建成功")
+}
+
+func (uc *UserController) Update(c *gin.Context) {
+	request := requests.UpdateUserRequest{}
+	if ok := requests.Validate(c, &request, requests.ValidateUpdateUser); !ok {
+		return
+	}
+
+	updateData := make(map[string]interface{})
+	updateData["id"] = request.ID
+	if request.Email != "" {
+		updateData["email"] = request.Email
+	}
+	if request.Phone != "" {
+		updateData["phone"] = request.Phone
+	}
+
+	user, err := userService.Update(updateData)
+	if err != nil {
+		response.Error(c, err, http.StatusForbidden)
+		return
+	}
+
+	response.Success(c, user, "用户更新成功")
+}
+
+func (uc *UserController) Delete(c *gin.Context) {
+	request := requests.DeleteUserRequest{}
+	if ok := requests.Validate(c, &request, requests.ValidateDeleteUser); !ok {
+		return
+	}
+
+	err := userService.Delete(request.ID)
+	if err != nil {
+		response.Error(c, err, http.StatusForbidden)
+		return
+	}
+
+	response.Success(c, []string{}, "用户删除成功")
 }
