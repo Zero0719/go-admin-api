@@ -78,3 +78,7 @@ func Delete(id uint64) error {
 
 	return user.Delete()
 }
+
+func GetList(params map[string]interface{}) (users []userModel.User, total int64, err error) {
+	return userModel.GetList(params)
+}

@@ -97,3 +97,45 @@ func ValidateDeleteUser(data interface{}, c *gin.Context) map[string][]string {
 
 	return validate(data, rules, messages)
 }
+
+type ListUserRequest struct {
+	ID       uint64 `json:"id,omitempty"`
+	Page     int    `json:"page,omitempty"`
+	PageSize int    `json:"pageSize,omitempty"`
+	Name     string `json:"name,omitempty"`
+	Email    string `json:"email,omitempty"`
+	Phone    string `json:"phone,omitempty"`
+}
+
+func ValidateListUser(data interface{}, c *gin.Context) map[string][]string {
+	rules := govalidator.MapData{
+		"id": []string{"numeric"},
+		"page": []string{"numeric"},
+		"pageSize": []string{"numeric"},
+		"name": []string{"string"},
+		"email": []string{"string"},
+		"phone": []string{"string"},
+	}
+
+	messages := govalidator.MapData{
+		"id": []string{
+			"numeric:ID 格式不正确",
+		},
+		"page": []string{
+			"numeric:页码 格式不正确",
+		},
+		"pageSize": []string{
+			"numeric:每页数量 格式不正确",
+		},
+		"name": []string{
+			"string:用户名 格式不正确",
+		},
+		"email": []string{
+			"string:邮箱 格式不正确",
+		},
+		"phone": []string{
+			"string:手机号 格式不正确",
+		},
+	}
+	return validate(data, rules, messages)
+}

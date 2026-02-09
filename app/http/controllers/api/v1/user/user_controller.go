@@ -78,3 +78,29 @@ func (uc *UserController) Delete(c *gin.Context) {
 
 	response.Success(c, []string{}, "用户删除成功")
 }
+
+func (uc *UserController) List(c *gin.Context) {
+	request := requests.ListUserRequest{}
+	if ok := requests.Validate(c, &request, requests.ValidateListUser); !ok {
+		return
+	}
+
+	params := make(map[string]interface{})
+	params["id"] = request.ID
+	params["page"] = request.Page
+	params["pageSize"] = request.PageSize
+	params["name"] = request.Name
+	params["email"] = request.Email
+	params["phone"] = request.Phone
+
+	users, total, err := userService.GetList(params)
+	if err != nil {
+		response.Error(c, err, http.StatusForbidden)
+		return
+	}
+
+	response.Success(c, gin.H{
+		"lists": users,
+		"total": total,
+	})
+}

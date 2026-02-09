@@ -1,6 +1,7 @@
 package user
 
 import (
+	"github.com/Zero0719/go-admin-api/app/models"
 	"github.com/Zero0719/go-admin-api/pkg/database"
 	"github.com/Zero0719/go-admin-api/pkg/hash"
 )
@@ -29,11 +30,22 @@ func GetByName(name string) (userModel User) {
 	return
 }
 
-func Update(data map[string]interface{}) (*User, error) {
-	var user = &User{}
-	err := database.DB.Model(&user).Updates(data).Error
-	if err != nil {
-		return nil, err
+func GetList(params map[string]interface{}) (users []User, total int64, err error) {
+	offset, limit := models.Pageginate(params)
+
+	query := database.DB.Model(User{})
+
+	if name, ok := params["name"].(string); ok && name != "" {
+		query.Where("name = ?", name)
 	}
-	return user, nil
+	if email, ok := params["email"].(string); ok && email != "" {
+		query.Where("email = ?", email)
+	}
+	if phone, ok := params["phone"].(string); ok && phone != "" {
+		query.Where("phone = ?", phone)
+	}
+
+	query.Count(&total)
+	query.Offset(offset).Limit(limit).Order("id DESC").Find(&users)
+	return users, total, nil
 }
