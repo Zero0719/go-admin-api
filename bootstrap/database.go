@@ -2,14 +2,16 @@ package bootstrap
 
 import (
 	"fmt"
-	"github.com/Zero0719/go-admin-api/app/models/user"
 	"time"
+
+	"github.com/Zero0719/go-admin-api/app/models/role"
+	"github.com/Zero0719/go-admin-api/app/models/user"
 
 	"github.com/Zero0719/go-admin-api/pkg/config"
 	"github.com/Zero0719/go-admin-api/pkg/database"
+	logger "github.com/Zero0719/go-admin-api/pkg/logger"
 	"gorm.io/driver/mysql"
 	"gorm.io/gorm"
-	logger "github.com/Zero0719/go-admin-api/pkg/logger"
 )
 
 func SetupDB() {
@@ -31,5 +33,5 @@ func SetupDB() {
 	database.SqlDB.SetMaxOpenConns(config.Get[int]("database.mysql.max_open_connections"))
 	database.SqlDB.SetConnMaxLifetime(time.Duration(config.Get[int]("database.mysql.max_life_seconds")) * time.Second)
 
-	database.DB.AutoMigrate(&user.User{})
+	database.DB.AutoMigrate(&user.User{},&role.Role{})
 }

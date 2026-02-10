@@ -9,6 +9,7 @@ import (
 	"github.com/Zero0719/go-admin-api/pkg/jwt"
 	"github.com/Zero0719/go-admin-api/pkg/response"
 	"github.com/gin-gonic/gin"
+	"github.com/spf13/cast"
 )
 
 func AuthJWT() gin.HandlerFunc {
@@ -20,7 +21,11 @@ func AuthJWT() gin.HandlerFunc {
 			return
 		}
 
-		userModel := user.Get(claims.UserID)
+		userModel, err := user.Get(cast.ToUint64(claims.UserID))
+		if err != nil {
+			response.Error(c, err, http.StatusUnauthorized)
+			return
+		}
 		if userModel.ID == 0 {
 			response.Error(c, errors.New("找不到对应用户，请重新登录"), http.StatusUnauthorized)
 			return

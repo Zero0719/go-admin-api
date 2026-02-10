@@ -5,6 +5,7 @@ import (
 
 	"github.com/Zero0719/go-admin-api/app/http/controllers/api/v1/auth"
 	"github.com/Zero0719/go-admin-api/app/http/controllers/api/v1/user"
+    "github.com/Zero0719/go-admin-api/app/http/controllers/api/v1/role"
 	"github.com/Zero0719/go-admin-api/app/http/middlewares"
 	"github.com/gin-gonic/gin"
 )
@@ -14,6 +15,7 @@ func RegisterAPIRoutes(router *gin.Engine) {
     {
         authController := new(auth.AuthController)
         userController := new(user.UserController)
+        roleController := new(role.RoleController)
 
         authGroup := v1.Group("/").Use(middlewares.AuthJWT())
         {
@@ -22,6 +24,11 @@ func RegisterAPIRoutes(router *gin.Engine) {
             authGroup.POST("users/update", userController.Update)
             authGroup.POST("users/delete", userController.Delete)
             authGroup.POST("users/list", userController.List)
+
+            authGroup.POST("roles/create", roleController.Create)
+            authGroup.POST("roles/update", roleController.Update)
+            authGroup.POST("roles/delete", roleController.Delete)
+            authGroup.POST("roles/list", roleController.List)
         }
 
         guestGroup := v1.Group("/").Use(middlewares.GuestJWT())

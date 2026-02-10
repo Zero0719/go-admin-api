@@ -12,9 +12,12 @@ func IsEmailExist(email string) bool {
 	return count > 0
 }
 
-func Get(idstr string) (userModel User) {
-	database.DB.Where("id = ?", idstr).First(&userModel)
-	return
+func Get(id uint64) (*User, error) {
+	user, err := models.GetByID[User](id)
+	if err != nil {
+		return nil, err
+	}
+	return &user, nil
 }
 
 func BcryptHash(password string) string {

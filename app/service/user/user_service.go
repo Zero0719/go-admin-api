@@ -4,7 +4,6 @@ import (
 	"errors"
 
 	userModel "github.com/Zero0719/go-admin-api/app/models/user"
-	"github.com/spf13/cast"
 )
 
 /**
@@ -54,7 +53,10 @@ func Update(data map[string]interface{}) (*userModel.User, error) {
 		return nil, errors.New("ID不能为空")
 	}
 
-	user := userModel.Get(cast.ToString(id))
+	user, err := userModel.Get(id)
+	if err != nil {
+		return nil, err
+	}
 	if user.ID == 0 {
 		return nil, errors.New("用户不存在")
 	}
@@ -71,7 +73,10 @@ func Update(data map[string]interface{}) (*userModel.User, error) {
 }
 
 func Delete(id uint64) error {
-	user := userModel.Get(cast.ToString(id))
+	user, err := userModel.Get(id)
+	if err != nil {
+		return errors.New("获取用户失败")
+	}
 	if user.ID == 0 {
 		return errors.New("用户不存在")
 	}

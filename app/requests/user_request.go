@@ -127,15 +127,6 @@ func ValidateListUser(data interface{}, c *gin.Context) map[string][]string {
 		"pageSize": []string{
 			"numeric:每页数量 格式不正确",
 		},
-		"name": []string{
-			"string:用户名 格式不正确",
-		},
-		"email": []string{
-			"string:邮箱 格式不正确",
-		},
-		"phone": []string{
-			"string:手机号 格式不正确",
-		},
 	}
 	return validate(data, rules, messages)
 }
