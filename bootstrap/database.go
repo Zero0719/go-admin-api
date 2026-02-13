@@ -6,6 +6,7 @@ import (
 
 	"github.com/Zero0719/go-admin-api/app/models/role"
 	"github.com/Zero0719/go-admin-api/app/models/user"
+	"github.com/Zero0719/go-admin-api/app/models/permission"
 
 	"github.com/Zero0719/go-admin-api/pkg/config"
 	"github.com/Zero0719/go-admin-api/pkg/database"
@@ -33,5 +34,5 @@ func SetupDB() {
 	database.SqlDB.SetMaxOpenConns(config.Get[int]("database.mysql.max_open_connections"))
 	database.SqlDB.SetConnMaxLifetime(time.Duration(config.Get[int]("database.mysql.max_life_seconds")) * time.Second)
 
-	database.DB.AutoMigrate(&user.User{},&role.Role{})
+	database.DB.AutoMigrate(&user.User{},&role.Role{}, &permission.Permission{})
 }
