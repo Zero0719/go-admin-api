@@ -8,7 +8,7 @@ import (
 type Role struct {
 	models.BaseModel
 	Name string `json:"name,omitempty"`
-	Flag string `json:"flag,omitempty"`
+	Flag string `json:"flag,omitempty" gorm:"unique"`
 	Description string `json:"description,omitempty"`
 	Status int `json:"status,omitempty" gorm:"default:1"`
 	models.CommonTimestampsField

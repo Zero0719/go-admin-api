@@ -3,7 +3,11 @@ package user
 import (
 	"errors"
 
+	roleModel "github.com/Zero0719/go-admin-api/app/models/role"
 	userModel "github.com/Zero0719/go-admin-api/app/models/user"
+	permissionModel "github.com/Zero0719/go-admin-api/app/models/permission"
+	"github.com/Zero0719/go-admin-api/pkg/casbin"
+	"github.com/spf13/cast"
 )
 
 /**
@@ -86,4 +90,92 @@ func Delete(id uint64) error {
 
 func GetList(params map[string]interface{}) (users []userModel.User, total int64, err error) {
 	return userModel.GetList(params)
+}
+
+func AssignRole(userID uint64, roleIDs []uint64) (bool, error) {
+	user, err := userModel.Get(userID)
+	if err != nil {
+		return false, err
+	}
+
+	if (len(roleIDs) == 0) {
+		return casbin.DeleteRolesForUser(cast.ToString(user.ID))
+	}
+
+	roles, err := roleModel.GetByIDs(roleIDs)
+	if err != nil {
+		return false, err
+	}
+
+	if len(roles) != len(roleIDs) {
+		return false, errors.New("部分角色不存在，请检查角色ID")
+	}
+
+	// 先移除该用户的所有角色
+	_, err = casbin.DeleteRolesForUser(cast.ToString(user.ID))
+	if err != nil {
+		return false, err
+	}
+
+	roleFlags := make([]string, 0, len(roles))
+	for _, role := range roles {
+		roleFlags = append(roleFlags, role.Flag)
+	}
+
+	return casbin.AddRolesForUser(cast.ToString(user.ID), roleFlags)
+}
+
+func AssignPermission(userID uint64, permissionIDs []uint64) (bool, error) {
+	user, err := userModel.Get(userID)
+	if err != nil {
+		return false, err
+	}
+
+	if (len(permissionIDs) == 0) {
+		return casbin.DeletePermissionsForUser(cast.ToString(user.ID))
+	}
+
+	permissions, err := permissionModel.GetByIDs(permissionIDs)
+	if err != nil {
+		return false, err
+	}
+
+	if len(permissions) != len(permissionIDs) {
+		return false, errors.New("部分权限不存在，请检查权限ID")
+	}
+
+	permissionFlags := make([]string, 0, len(permissions))
+	for _, permission := range permissions {
+		permissionFlags = append(permissionFlags, permission.Flag)
+	}
+
+	return casbin.AddPermissionsForUser(cast.ToString(user.ID), permissionFlags)
+}
+
+func GetRolesForUser(userID uint64) ([]roleModel.Role, error) {
+	rolesFlag, _ := casbin.GetRolesForUser(cast.ToString(userID))
+	
+	roles, err := roleModel.GetByFlags(rolesFlag)
+	if err != nil {
+		return nil, err
+	}
+
+	return roles, nil
+}
+
+func GetPermissionsForUser(userID uint64) ([]permissionModel.Permission, error) {
+	permissionsFlag := make([]string, 0)
+	tempPermissions, err := casbin.GetPermissionsForUser(cast.ToString(userID))
+	if err != nil {
+		return nil, err
+	}
+	for _, permission := range tempPermissions {
+		permissionsFlag = append(permissionsFlag, permission[1])
+	}
+	permissions, err := permissionModel.GetByFlags(permissionsFlag)
+	if err != nil {
+		return nil, err
+	}
+
+	return permissions, nil
 }

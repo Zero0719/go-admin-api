@@ -1,13 +1,14 @@
 package user
 
 import (
+	"fmt"
 	"net/http"
 
 	v1 "github.com/Zero0719/go-admin-api/app/http/controllers/api/v1"
 	"github.com/Zero0719/go-admin-api/app/requests"
+	userService "github.com/Zero0719/go-admin-api/app/service/user"
 	"github.com/Zero0719/go-admin-api/pkg/response"
 	"github.com/gin-gonic/gin"
-	userService "github.com/Zero0719/go-admin-api/app/service/user"
 )
 
 type UserController struct {
@@ -103,4 +104,67 @@ func (uc *UserController) List(c *gin.Context) {
 		"lists": users,
 		"total": total,
 	})
+}
+
+func (uc *UserController) AssignRole(c *gin.Context) {
+	request := requests.AssignRoleRequest{}
+	if ok := requests.Validate(c, &request, requests.ValidateAssignRole); !ok {
+		return
+	}
+	fmt.Println(request.RoleIDs)
+
+	_, err := userService.AssignRole(request.UserID, request.RoleIDs)
+	if err != nil {
+		response.Error(c, err, http.StatusForbidden)
+		return
+	}
+
+	response.Success(c, []string{}, "角色分配成功")
+}
+
+func (uc *UserController) AssignPermission(c *gin.Context) {
+	request := requests.AssignPermissionRequest{}
+	if ok := requests.Validate(c, &request, requests.ValidateAssignPermission); !ok {
+		return
+	}
+	fmt.Println(request.PermissionIDs)
+
+	_, err := userService.AssignPermission(request.UserID, request.PermissionIDs)
+	if err != nil {
+		response.Error(c, err, http.StatusForbidden)
+		return
+	}
+
+	response.Success(c, []string{}, "权限分配成功")
+}
+
+func (uc *UserController) GetRolesForUser(c *gin.Context) {
+	request := requests.GetRolesForUserRequest{}
+	if ok := requests.Validate(c, &request, requests.ValidateGetRolesForUser); !ok {
+		return
+	}
+
+	roles, err := userService.GetRolesForUser(request.UserID)
+	if err != nil {
+		response.Error(c, err, http.StatusForbidden)
+		return
+	}
+
+	response.Success(c, roles, "角色获取成功")
+}
+
+func (uc *UserController) GetPermissionsForUser(c *gin.Context) {
+	request := requests.GetPermissionsForUserRequest{}
+	if ok := requests.Validate(c, &request, requests.ValidateGetPermissionsForUser); !ok {
+		return
+	}
+	fmt.Println(request.UserID)
+
+	permissions, err := userService.GetPermissionsForUser(request.UserID)
+	if err != nil {
+		response.Error(c, err, http.StatusForbidden)
+		return
+	}
+
+	response.Success(c, permissions, "权限获取成功")
 }

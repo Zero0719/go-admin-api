@@ -41,3 +41,21 @@ func GetList(params map[string]interface{}) (roles []Role, total int64, err erro
 	query.Offset(offset).Limit(limit).Order("id DESC").Find(&roles)
 	return roles, total, nil
 }
+
+func GetByIDs(ids []uint64) ([]Role, error) {
+	var roles []Role
+	err := database.DB.Where("id IN ?", ids).Find(&roles).Error
+	if err != nil {
+		return nil, err
+	}
+	return roles, nil
+}
+
+func GetByFlags(flags []string) ([]Role, error) {
+	var roles []Role
+	err := database.DB.Where("flag IN ?", flags).Find(&roles).Error
+	if err != nil {
+		return nil, err
+	}
+	return roles, nil
+}

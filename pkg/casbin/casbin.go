@@ -79,77 +79,26 @@ func SavePolicy() error {
 	return Enforcer.SavePolicy()
 }
 
-// Enforce 检查权限
-// sub: 主体（通常是用户ID或角色名）
-// obj: 对象（通常是资源路径）
-// act: 操作（通常是HTTP方法或操作名）
-func Enforce(sub, obj, act string) (bool, error) {
-	if Enforcer == nil {
-		return false, fmt.Errorf("enforcer is not initialized")
-	}
-	return Enforcer.Enforce(sub, obj, act)
+func AddRolesForUser(userID string, roles []string) (bool, error) {
+	return Enforcer.AddRolesForUser(userID, roles)
 }
 
-// AddPolicy 添加策略
-func AddPolicy(sub, obj, act string) (bool, error) {
-	if Enforcer == nil {
-		return false, fmt.Errorf("enforcer is not initialized")
-	}
-	return Enforcer.AddPolicy(sub, obj, act)
+func GetRolesForUser(userID string) ([]string, error) {
+	return Enforcer.GetRolesForUser(userID)
 }
 
-// RemovePolicy 删除策略
-func RemovePolicy(sub, obj, act string) (bool, error) {
-	if Enforcer == nil {
-		return false, fmt.Errorf("enforcer is not initialized")
-	}
-	return Enforcer.RemovePolicy(sub, obj, act)
+func DeleteRolesForUser(userID string) (bool, error) {
+	return Enforcer.DeleteRolesForUser(userID)
 }
 
-// AddRoleForUser 为用户添加角色
-func AddRoleForUser(user, role string) (bool, error) {
-	if Enforcer == nil {
-		return false, fmt.Errorf("enforcer is not initialized")
-	}
-	return Enforcer.AddGroupingPolicy(user, role)
+func AddPermissionsForUser(userID string, permissionFlags []string) (bool, error) {
+	return Enforcer.AddPermissionsForUser(userID, permissionFlags)
 }
 
-// RemoveRoleForUser 移除用户的角色
-func RemoveRoleForUser(user, role string) (bool, error) {
-	if Enforcer == nil {
-		return false, fmt.Errorf("enforcer is not initialized")
-	}
-	return Enforcer.RemoveGroupingPolicy(user, role)
+func DeletePermissionsForUser(userID string) (bool, error) {
+	return Enforcer.DeletePermissionsForUser(userID)
 }
 
-// GetRolesForUser 获取用户的所有角色
-func GetRolesForUser(user string) ([]string, error) {
-	if Enforcer == nil {
-		return nil, fmt.Errorf("enforcer is not initialized")
-	}
-	return Enforcer.GetRolesForUser(user)
-}
-
-// GetUsersForRole 获取角色的所有用户
-func GetUsersForRole(role string) ([]string, error) {
-	if Enforcer == nil {
-		return nil, fmt.Errorf("enforcer is not initialized")
-	}
-	return Enforcer.GetUsersForRole(role)
-}
-
-// GetPermissionsForUser 获取用户的所有权限
-func GetPermissionsForUser(user string) ([][]string, error) {
-	if Enforcer == nil {
-		return nil, fmt.Errorf("enforcer is not initialized")
-	}
-	return Enforcer.GetPermissionsForUser(user)
-}
-
-// HasPermissionForUser 检查用户是否有指定权限
-func HasPermissionForUser(user, obj, act string) (bool, error) {
-	if Enforcer == nil {
-		return false, fmt.Errorf("enforcer is not initialized")
-	}
-	return Enforcer.HasPermissionForUser(user, obj, act)
+func GetPermissionsForUser(userID string) ([][]string, error) {
+	return Enforcer.GetPermissionsForUser(userID)
 }

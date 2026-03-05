@@ -130,3 +130,81 @@ func ValidateListUser(data interface{}, c *gin.Context) map[string][]string {
 	}
 	return validate(data, rules, messages)
 }
+
+type AssignRoleRequest struct {
+	UserID  uint64   `json:"user_id,omitempty" valid:"user_id"`
+	RoleIDs []uint64 `json:"role_ids,omitempty"`
+}
+
+func ValidateAssignRole(data interface{}, c *gin.Context) map[string][]string {
+	rules := govalidator.MapData{
+		"user_id": []string{"required", "numeric"},
+	}
+
+	messages := govalidator.MapData{
+		"user_id": []string{
+			"required:用户ID 为必填项",
+			"numeric:用户ID 格式不正确",
+		},
+	}
+
+	return validate(data, rules, messages)
+}
+
+type AssignPermissionRequest struct {
+	UserID  uint64   `json:"user_id,omitempty" valid:"user_id"`
+	PermissionIDs []uint64 `json:"permission_ids,omitempty"` 
+}
+
+func ValidateAssignPermission(data interface{}, c *gin.Context) map[string][]string {
+	rules := govalidator.MapData{
+		"user_id": []string{"required", "numeric"},
+	}
+
+	messages := govalidator.MapData{
+		"user_id": []string{
+			"required:用户ID 为必填项",
+			"numeric:用户ID 格式不正确",
+		},
+	}
+
+	return validate(data, rules, messages)
+}
+
+type GetRolesForUserRequest struct {
+	UserID uint64 `json:"user_id,omitempty" valid:"user_id"`
+}
+
+func ValidateGetRolesForUser(data interface{}, c *gin.Context) map[string][]string {
+	rules := govalidator.MapData{
+		"user_id": []string{"required", "numeric"},
+	}
+
+	messages := govalidator.MapData{
+		"user_id": []string{
+			"required:用户ID 为必填项",
+			"numeric:用户ID 格式不正确",
+		},
+	}
+
+	return validate(data, rules, messages)
+}
+
+type GetPermissionsForUserRequest struct {
+	UserID uint64 `json:"user_id,omitempty" valid:"user_id"`
+}
+
+func ValidateGetPermissionsForUser(data interface{}, c *gin.Context) map[string][]string {
+	rules := govalidator.MapData{
+		"user_id": []string{"required", "numeric"},
+	}
+
+	messages := govalidator.MapData{
+		"user_id": []string{
+			"required:用户ID 为必填项",
+			"numeric:用户ID 格式不正确",
+		},
+	}
+
+	return validate(data, rules, messages)
+}
