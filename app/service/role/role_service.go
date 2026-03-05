@@ -4,6 +4,9 @@ import (
 	"errors"
 
 	roleModel "github.com/Zero0719/go-admin-api/app/models/role"
+	permissionModel "github.com/Zero0719/go-admin-api/app/models/permission"
+	"github.com/Zero0719/go-admin-api/pkg/casbin"
+	"github.com/spf13/cast"
 )
 
 func Create(data map[string]interface{}) (*roleModel.Role, error) {
@@ -79,4 +82,62 @@ func Delete(id uint64) error {
 
 func GetList(params map[string]interface{}) (roles []roleModel.Role, total int64, err error) {
 	return roleModel.GetList(params)
+}
+
+func AssignPermission(roleID uint64, permissionIDs []uint64) (bool, error) {
+	role, err := roleModel.Get(roleID)
+	if err != nil {
+		return false, err
+	}
+	if role.ID == 0 {
+		return false, errors.New("角色不存在")
+	}
+
+	if (len(permissionIDs) == 0) {
+		return casbin.DeletePermissionsForUser(cast.ToString(role.Flag))
+	}
+	
+	permissions, err := permissionModel.GetByIDs(permissionIDs)
+	if err != nil {
+		return false, err
+	}
+	if len(permissions) != len(permissionIDs) {
+		return false, errors.New("部分权限不存在，请检查权限ID")
+	}
+
+	_, err = casbin.DeletePermissionsForUser(cast.ToString(role.Flag))
+	if err != nil {
+		return false, err
+	}
+
+	permissionFlags := make([]string, 0, len(permissions))
+	for _, permission := range permissions {
+		permissionFlags = append(permissionFlags, permission.Flag)
+	}
+
+	return casbin.AddPermissionsForUser(cast.ToString(role.Flag), permissionFlags)
+}
+
+func GetPermissionsForRole(roleID uint64) ([]permissionModel.Permission, error) {
+	role, err := roleModel.Get(roleID)
+	if err != nil {
+		return nil, err
+	}
+	if role.ID == 0 {
+		return nil, errors.New("角色不存在")
+	}
+
+	tempPermissions, err := casbin.GetPermissionsForUser(cast.ToString(role.Flag))
+	if err != nil {
+		return nil, err
+	}
+	permissionsFlag := make([]string, 0, len(tempPermissions))
+	for _, permission := range tempPermissions {
+		permissionsFlag = append(permissionsFlag, permission[1])
+	}
+	permissions, err := permissionModel.GetByFlags(permissionsFlag)
+	if err != nil {
+		return nil, err
+	}
+	return permissions, nil
 }

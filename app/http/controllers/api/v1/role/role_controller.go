@@ -101,3 +101,33 @@ func (rc *RoleController) List(c *gin.Context) {
 		"total": total,
 	})
 }
+
+func (rc *RoleController) AssignPermission(c *gin.Context) {
+	request := requests.AssignRolePermissionRequest{}
+	if ok := requests.Validate(c, &request, requests.ValidateAssignRolePermission); !ok {
+		return
+	}
+
+	_, err := roleService.AssignPermission(request.RoleID, request.PermissionIDs)
+	if err != nil {
+		response.Error(c, err, http.StatusForbidden)
+		return
+	}
+
+	response.Success(c, []string{}, "权限分配成功")
+}
+
+func (rc *RoleController) GetPermissionsForRole(c *gin.Context) {
+	request := requests.GetPermissionsForRoleRequest{}
+	if ok := requests.Validate(c, &request, requests.ValidateGetPermissionsForRole); !ok {
+		return
+	}
+
+	permissions, err := roleService.GetPermissionsForRole(request.RoleID)
+	if err != nil {
+		response.Error(c, err, http.StatusForbidden)
+		return
+	}	
+
+	response.Success(c, permissions, "权限获取成功")
+}

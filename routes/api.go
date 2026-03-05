@@ -41,6 +41,8 @@ func RegisterAPIRoutes(router *gin.Engine) {
             authGroup.POST("users/assign-permission", userController.AssignPermission)
             authGroup.POST("users/get-roles", userController.GetRolesForUser)
             authGroup.POST("users/get-permissions", userController.GetPermissionsForUser)
+            authGroup.POST("roles/assign-permission", roleController.AssignPermission)
+            authGroup.POST("roles/get-permissions", roleController.GetPermissionsForRole)
         }
 
         guestGroup := v1.Group("/").Use(middlewares.GuestJWT())

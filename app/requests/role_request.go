@@ -89,3 +89,36 @@ func ValidateListRole(data interface{}, c *gin.Context) map[string][]string {
 
 	return validate(data, rules, messages)
 }
+
+type AssignRolePermissionRequest struct {
+	RoleID uint64 `json:"role_id,omitempty" valid:"role_id"`
+	PermissionIDs []uint64 `json:"permission_ids,omitempty"`
+}
+
+func ValidateAssignRolePermission(data interface{}, c *gin.Context) map[string][]string {
+	rules := govalidator.MapData{
+		"role_id": []string{"required", "numeric"},
+	}
+
+	messages := govalidator.MapData{
+		"role_id": []string{"required:角色ID不能为空", "numeric:角色ID格式不正确"},
+	}
+
+	return validate(data, rules, messages)
+}
+
+type GetPermissionsForRoleRequest struct {
+	RoleID uint64 `json:"role_id,omitempty" valid:"role_id"`
+}
+
+func ValidateGetPermissionsForRole(data interface{}, c *gin.Context) map[string][]string {
+	rules := govalidator.MapData{
+		"role_id": []string{"required", "numeric"},
+	}
+
+	messages := govalidator.MapData{
+		"role_id": []string{"required:角色ID不能为空", "numeric:角色ID格式不正确"},
+	}
+
+	return validate(data, rules, messages)
+}
