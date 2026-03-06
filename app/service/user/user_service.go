@@ -2,10 +2,11 @@ package user
 
 import (
 	"errors"
+	"golang.org/x/exp/slices"
 
+	permissionModel "github.com/Zero0719/go-admin-api/app/models/permission"
 	roleModel "github.com/Zero0719/go-admin-api/app/models/role"
 	userModel "github.com/Zero0719/go-admin-api/app/models/user"
-	permissionModel "github.com/Zero0719/go-admin-api/app/models/permission"
 	"github.com/Zero0719/go-admin-api/pkg/casbin"
 	"github.com/spf13/cast"
 )
@@ -178,4 +179,19 @@ func GetPermissionsForUser(userID uint64) ([]permissionModel.Permission, error) 
 	}
 
 	return permissions, nil
+}
+
+func HasPermission(userID uint64, method string, uri string) (bool, error) {
+	// 用户 ID 为 1 或拥有 admin 角色时直接放行，不依赖 Casbin 模型
+	if userID == 1 {
+		return true, nil
+	}
+	roles, err := casbin.GetRolesForUser(cast.ToString(userID))
+	if err != nil {
+		return false, err
+	}
+	if slices.Contains(roles, "admin") {
+		return true, nil
+	}
+	return casbin.HasPermissionForUser(cast.ToString(userID), method, uri)
 }

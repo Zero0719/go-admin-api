@@ -9,14 +9,14 @@ import (
 )
 
 func CurrentUser(c *gin.Context) user.User {
-	userModel, ok := c.MustGet("current_user").(user.User)
-	if !ok {
+	userModel, ok := c.MustGet("current_user").(*user.User)
+	if !ok || userModel == nil {
 		logger.LogIf(errors.New("获取当前用户失败"))
 		return user.User{}
 	}
-	return userModel
+	return *userModel
 }
 
-func CurrentUserID(c *gin.Context) string {
-	return c.GetString("current_user_id")
+func CurrentUserID(c *gin.Context) uint64 {
+	return c.GetUint64("current_user_id")
 }

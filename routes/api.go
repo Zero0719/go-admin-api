@@ -19,30 +19,38 @@ func RegisterAPIRoutes(router *gin.Engine) {
         roleController := new(role.RoleController)
         permissionController := new(permission.PermissionController)
 
-        authGroup := v1.Group("/").Use(middlewares.AuthJWT())
+        // 仅需登录，不校验 RBAC
+        authGroup := v1.Group("/")
+        authGroup.Use(middlewares.AuthJWT())
         {
             authGroup.GET("me", authController.Me)
-            authGroup.POST("users/create", userController.Create)
-            authGroup.POST("users/update", userController.Update)
-            authGroup.POST("users/delete", userController.Delete)
-            authGroup.POST("users/list", userController.List)
+        }
 
-            authGroup.POST("roles/create", roleController.Create)
-            authGroup.POST("roles/update", roleController.Update)
-            authGroup.POST("roles/delete", roleController.Delete)
-            authGroup.POST("roles/list", roleController.List)
+        // 需登录 + RBAC 校验
+        rbacGroup := v1.Group("/")
+        rbacGroup.Use(middlewares.AuthJWT(), middlewares.RBAC())
+        {
+            rbacGroup.POST("users/create", userController.Create)
+            rbacGroup.POST("users/update", userController.Update)
+            rbacGroup.POST("users/delete", userController.Delete)
+            rbacGroup.POST("users/list", userController.List)
 
-            authGroup.POST("permissions/create", permissionController.Create)
-            authGroup.POST("permissions/update", permissionController.Update)
-            authGroup.POST("permissions/delete", permissionController.Delete)
-            authGroup.POST("permissions/list", permissionController.List)
+            rbacGroup.POST("roles/create", roleController.Create)
+            rbacGroup.POST("roles/update", roleController.Update)
+            rbacGroup.POST("roles/delete", roleController.Delete)
+            rbacGroup.POST("roles/list", roleController.List)
 
-            authGroup.POST("users/assign-role", userController.AssignRole)
-            authGroup.POST("users/assign-permission", userController.AssignPermission)
-            authGroup.POST("users/get-roles", userController.GetRolesForUser)
-            authGroup.POST("users/get-permissions", userController.GetPermissionsForUser)
-            authGroup.POST("roles/assign-permission", roleController.AssignPermission)
-            authGroup.POST("roles/get-permissions", roleController.GetPermissionsForRole)
+            rbacGroup.POST("permissions/create", permissionController.Create)
+            rbacGroup.POST("permissions/update", permissionController.Update)
+            rbacGroup.POST("permissions/delete", permissionController.Delete)
+            rbacGroup.POST("permissions/list", permissionController.List)
+
+            rbacGroup.POST("users/assign-role", userController.AssignRole)
+            rbacGroup.POST("users/assign-permission", userController.AssignPermission)
+            rbacGroup.POST("users/get-roles", userController.GetRolesForUser)
+            rbacGroup.POST("users/get-permissions", userController.GetPermissionsForUser)
+            rbacGroup.POST("roles/assign-permission", roleController.AssignPermission)
+            rbacGroup.POST("roles/get-permissions", roleController.GetPermissionsForRole)
         }
 
         guestGroup := v1.Group("/").Use(middlewares.GuestJWT())

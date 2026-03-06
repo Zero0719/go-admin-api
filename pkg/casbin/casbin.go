@@ -79,6 +79,11 @@ func SavePolicy() error {
 	return Enforcer.SavePolicy()
 }
 
+// HasPermissionForUser 判断用户是否拥有某权限。request 为 (sub, obj, act)，matcher 用 r.act + ":" + r.obj 与 p.obj_act 比较，故传 (userID, uri, method)。
+func HasPermissionForUser(userID string, method string, uri string) (bool, error) {
+	return Enforcer.Enforce(userID, uri, method)
+}
+
 func AddRolesForUser(userID string, roles []string) (bool, error) {
 	return Enforcer.AddRolesForUser(userID, roles)
 }
@@ -101,4 +106,8 @@ func DeletePermissionsForUser(userID string) (bool, error) {
 
 func GetPermissionsForUser(userID string) ([][]string, error) {
 	return Enforcer.GetPermissionsForUser(userID)
+}
+
+func GetImplicitPermissionsForUser(userID string) ([][]string, error) {
+	return Enforcer.GetImplicitPermissionsForUser(userID)
 }

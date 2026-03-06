@@ -2,6 +2,7 @@ package auth
 
 import (
 	"errors"
+	"fmt"
 	"net/http"
 
 	v1 "github.com/Zero0719/go-admin-api/app/http/controllers/api/v1"
@@ -43,6 +44,8 @@ func (ac *AuthController) Login(c *gin.Context) {
 }
 
 func (ac *AuthController) Me(c *gin.Context) {
+	fmt.Println("Me")
+	fmt.Println(c.GetString("current_user_id"))
 	currentUser := auth.CurrentUser(c)
 	if currentUser.ID == 0 {
 		response.Error(c, errors.New("用户不存在"), http.StatusUnauthorized)
