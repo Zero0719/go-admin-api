@@ -36,10 +36,20 @@ func (ac *AuthController) Login(c *gin.Context) {
 		return
 	}
 
-	token := jwt.NewJWT().IssueToken(cast.ToString(user.ID))
+	jwtInstance := jwt.NewJWT()
+	token := jwtInstance.IssueToken(cast.ToString(user.ID))
+
+	expiredAt := jwtInstance.GetTokenExpiredAt(token)
 
 	response.Success(c, gin.H{
-		"token": token,
+		"accessToken": token,
+		"refreshToken": token,
+		"expires": expiredAt.Format("2006/01/02 15:04:05"),
+		"avatar": "",
+		"username": user.Name,
+		"nickname": "",
+		"roles": []string{},
+		"permissions": []string{},
 	}, "登录成功")
 }
 

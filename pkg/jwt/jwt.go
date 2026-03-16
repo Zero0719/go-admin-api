@@ -142,6 +142,15 @@ func (jwt *JWT) expireAtTime() int64 {
 	return timenow.Add(expire).Unix()
 }
 
+func (jwt *JWT) GetTokenExpiredAt(token string) time.Time {
+	tokenObj, err := jwt.parseTokenString(token)
+	if err != nil {
+		logger.LogIf(err)
+		return time.Time{}
+	}
+	return time.Unix(tokenObj.Claims.(*JWTCustomClaims).ExpireAtTime, 0)
+}
+
 func (jwt *JWT) GetTokenFromHeader(c *gin.Context) (string, error) {
 	authHeader := c.Request.Header.Get("Authorization")
 	if authHeader == "" {
