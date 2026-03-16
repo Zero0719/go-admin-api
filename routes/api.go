@@ -4,6 +4,7 @@ import (
 	"net/http"
 
 	"github.com/Zero0719/go-admin-api/app/http/controllers/api/v1/auth"
+	"github.com/Zero0719/go-admin-api/app/http/controllers/api/v1/menu"
 	"github.com/Zero0719/go-admin-api/app/http/controllers/api/v1/permission"
 	"github.com/Zero0719/go-admin-api/app/http/controllers/api/v1/role"
 	"github.com/Zero0719/go-admin-api/app/http/controllers/api/v1/user"
@@ -18,6 +19,7 @@ func RegisterAPIRoutes(router *gin.Engine) {
         userController := new(user.UserController)
         roleController := new(role.RoleController)
         permissionController := new(permission.PermissionController)
+        menuController := new(menu.MenuController)
 
         // 仅需登录，不校验 RBAC
         authGroup := v1.Group("/")
@@ -44,6 +46,11 @@ func RegisterAPIRoutes(router *gin.Engine) {
             rbacGroup.POST("permissions/update", permissionController.Update)
             rbacGroup.POST("permissions/delete", permissionController.Delete)
             rbacGroup.POST("permissions/list", permissionController.List)
+
+            rbacGroup.POST("menus/create", menuController.Create)
+            rbacGroup.POST("menus/update", menuController.Update)
+            rbacGroup.POST("menus/delete", menuController.Delete)
+            rbacGroup.POST("menus/list", menuController.List)
 
             rbacGroup.POST("users/assign-role", userController.AssignRole)
             rbacGroup.POST("users/assign-permission", userController.AssignPermission)
